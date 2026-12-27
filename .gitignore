@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+*credentials*.json
+
+# Allow example configuration
+!.env.example
+
+# Data files
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Generated model files
+models/*
+!models/.gitkeep
+*.pkl
+*.joblib
+
+# Generated reports and logs
+reports/*
+!reports/.gitkeep
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
