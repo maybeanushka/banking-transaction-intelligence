@@ -143,10 +143,10 @@ banking-transaction-intelligence/
 
 | # | Milestone | Status |
 |---|-----------|--------|
-| 1 | Repository and environment setup | In progress (repo structure ready; DB/dataset pending) |
-| 2 | Dataset exploration (PaySim download, profiling, limitations) | Not started |
-| 3 | Data pipeline (cleaning, validation, idempotent ingestion) | Not started |
-| 4 | PostgreSQL setup (schema, constraints, indexes, data load) | Not started |
+| 1 | Repository and environment setup | Complete |
+| 2 | Dataset exploration (PaySim download, profiling, limitations) | Complete |
+| 3 | Data pipeline (cleaning, validation, idempotent ingestion) | Complete (6,362,620 rows validated, loaded, idempotency & rollback verified) |
+| 4 | PostgreSQL setup (schema, constraints, indexes, data load) | Schema & full load complete (M3); analytical indexes pending (M4) |
 | 5 | SQL analytics (15–20 documented business queries) | Not started |
 | 6 | Python EDA (statistical analysis and visualisations) | Not started |
 | 7 | Fraud rules (explainable rules, persistence, tests) | Not started |
@@ -195,19 +195,25 @@ Copy-Item .env.example .env
 ```
 > Never commit `.env` or hardcode credentials in source files.
 
-### 5. Download the dataset *(Pending — Milestone 2)*
-Download PaySim from Kaggle and place the CSV file in `data/raw/`. Detailed instructions are in [data/README.md](data/README.md).
+### 5. Download the dataset *(Complete — Milestone 2)*
+PaySim is placed at `data/raw/PS_20174392719_1491204439457_log.csv` (ignored by Git). See [data/README.md](data/README.md).
 
-### 6. Initialise PostgreSQL database & schema *(Pending — Milestone 4)*
-Database tables, constraints, and indexes will be added to `database/schema.sql` and `database/indexes.sql` in Milestone 4.
+### 6. Run preprocessing & validation *(Complete — Milestone 3)*
+```powershell
+.\.venv\Scripts\python.exe -m src.preprocessing.clean_transactions --chunksize 250000
+```
+Outputs `data/processed/transactions_clean.csv` and `data/processed/validation_report.json` (both ignored by Git). See [docs/milestone_3_pipeline.md](docs/milestone_3_pipeline.md).
 
-### 7. Run ingestion, analytics, fraud rules, and reporting *(Pending — Milestones 3–11)*
-Pipeline commands and reproducible run instructions will be documented as each module is implemented.
+### 7. Initialise PostgreSQL schema & load data *(Complete — Milestone 3)*
+After creating `.env` and creating the `banking_intelligence` database:
+```powershell
+.\.venv\Scripts\python.exe -m src.ingestion.load_transactions --init-schema --batch-size 100000
+```
+Re-run without `--init-schema` to verify idempotency (`inserted: 0`, `skipped: 6,362,620`). See [docs/milestone_3_pipeline.md](docs/milestone_3_pipeline.md) for actual run timings and reconciliation results.
 
-### 8. Run tests *(Pending — starts in Milestone 3)*
-No test modules exist yet. Once implemented, run:
-```bash
-pytest
+### 8. Run tests
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
 ```
 
 ---
