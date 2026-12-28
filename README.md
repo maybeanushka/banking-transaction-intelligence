@@ -146,8 +146,8 @@ banking-transaction-intelligence/
 | 1 | Repository and environment setup | Complete |
 | 2 | Dataset exploration (PaySim download, profiling, limitations) | Complete |
 | 3 | Data pipeline (cleaning, validation, idempotent ingestion) | Complete (6,362,620 rows validated, loaded, idempotency & rollback verified) |
-| 4 | PostgreSQL setup (schema, constraints, indexes, data load) | Schema & full load complete (M3); analytical indexes pending (M4) |
-| 5 | SQL analytics (15–20 documented business queries) | Not started |
+| 4 | PostgreSQL setup (schema, constraints, indexes, data load) | Complete (schema + 6.36M load in M3; 6 analytical/partial indexes in M4) |
+| 5 | SQL analytics (15–20 documented business queries) | Complete (24 queries / 25 statements, EXPLAIN ANALYZE verified) |
 | 6 | Python EDA (statistical analysis and visualisations) | Not started |
 | 7 | Fraud rules (explainable rules, persistence, tests) | Not started |
 | 8 | Account analysis (derived metrics and segmentation) | Not started |
