@@ -149,9 +149,9 @@ banking-transaction-intelligence/
 | 4 | PostgreSQL setup (schema, constraints, indexes, data load) | Complete (schema + 6.36M load in M3; 6 analytical/partial indexes in M4) |
 | 5 | SQL analytics (15–20 documented business queries) | Complete (24 queries / 25 statements, EXPLAIN ANALYZE verified) |
 | 6 | Python EDA (statistical analysis and visualisations) | Complete (executed notebook + `docs/statistical_analysis.md`) |
-| 7 | Fraud rules (explainable rules, persistence, tests) | Not started |
+| 7 | Fraud rules (explainable rules, persistence, tests) | Complete (`rules_v1.1` step-isolated, 765,587 alerts stored, idempotency verified) |
 | 8 | Account analysis (derived metrics and segmentation) | Not started |
-| 9 | Risk scoring (transparent normalised scoring and tests) | Not started |
+| 9 | Risk scoring (transparent normalised scoring and tests) | Complete (group-capped scoring & risk bands included in M6) |
 | 10 | Power BI report (three functional pages with DAX measures) | Not started |
 | 11 | Automated reporting (reproducible CSV/Excel summaries) | Not started |
 | 12 | Integration and testing (end-to-end verification) | Not started |
