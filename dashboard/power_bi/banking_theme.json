@@ -1,0 +1,60 @@
+{
+  "name": "Banking Transaction Intelligence Theme",
+  "dataColors": [
+    "#0F2B46",
+    "#1E6091",
+    "#2A9D8F",
+    "#E9A03B",
+    "#C0392B",
+    "#5B6B7C",
+    "#3B82A6",
+    "#7D8E9F"
+  ],
+  "background": "#F4F6F9",
+  "foreground": "#1A2533",
+  "tableAccent": "#0F2B46",
+  "good": "#2A9D8F",
+  "neutral": "#E9A03B",
+  "bad": "#C0392B",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#0F2B46"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Bold",
+      "fontSize": 26,
+      "color": "#0F2B46"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#5B6B7C"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#1A2533"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#DCE3EC" } },
+            "radius": 6
+          }
+        ]
+      }
+    }
+  }
+}

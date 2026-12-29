@@ -1,0 +1,174 @@
+// ============================================================================
+// dashboard/power_bi/dax_measures.dax
+// Reusable DAX Measures for Banking Transaction Analytics & Fraud Intelligence
+// Detection version: rules_v1.1 (strictly step-isolated)
+//
+// IMPORTANT:
+//  - Transaction-level metrics read from bi.mv_step_type_metrics or
+//    bi.mv_kpi_overview. Never sum account-level metrics across transactions.
+//  - Source fraud labels (`is_fraud_source`) are kept strictly separate from
+//    project-generated review candidates (`rules_v1.1`).
+//  - Risk scores (0-100) are uncalibrated rule weights, NOT fraud probabilities.
+// ============================================================================
+
+// --- Page 1 & 2: Transaction KPIs ---
+
+Total Transactions =
+SUM ( 'bi mv_step_type_metrics'[tx_count] )
+
+Total Transaction Value =
+SUM ( 'bi mv_step_type_metrics'[total_value] )
+
+Average Transaction Amount =
+DIVIDE (
+    [Total Transaction Value],
+    [Total Transactions],
+    0
+)
+
+// Exact population median precomputed in PostgreSQL (non-additive; do NOT average!)
+// Displays population median when unfiltered; note clearly on Page 1 KPI card.
+Median Transaction Amount =
+IF (
+    NOT ( ISFILTERED ( 'bi mv_step_type_metrics'[tx_type] ) )
+        && NOT ( ISFILTERED ( 'bi mv_step_type_metrics'[step] ) )
+        && NOT ( ISFILTERED ( 'bi mv_step_type_metrics'[sim_day] ) ),
+    SELECTEDVALUE ( 'bi mv_kpi_overview'[median_transaction_amount] ),
+    BLANK ()
+)
+
+High-Value Tx Count (>=1M) =
+SUM ( 'bi mv_step_type_metrics'[high_value_tx_1m] )
+
+High-Value Value Share % =
+DIVIDE (
+    SUM ( 'bi mv_step_type_metrics'[high_value_total_1m] ),
+    [Total Transaction Value],
+    0
+)
+
+// --- Page 3: Fraud Monitoring (rules_v1.1) vs Source Labels ---
+
+Flagged Transaction Count =
+SUM ( 'bi mv_step_type_metrics'[rule_flagged_any_count] )
+
+Flagged MED+ Transaction Count =
+SUM ( 'bi mv_step_type_metrics'[rule_flagged_med_plus_count] )
+
+Critical Alert Count =
+SUM ( 'bi mv_step_type_metrics'[rule_critical_count] )
+
+Rule Flagged Rate % =
+DIVIDE (
+    [Flagged Transaction Count],
+    [Total Transactions],
+    0
+)
+
+Source Fraud Label Count =
+SUM ( 'bi mv_step_type_metrics'[source_fraud_count] )
+
+Source Fraud Label Rate % =
+DIVIDE (
+    [Source Fraud Label Count],
+    [Total Transactions],
+    0
+)
+
+// Confusion matrix measures (evaluate at any_rule > 0 via mv_step_type_metrics,
+// OR slice by threshold_label in mv_fraud_threshold_eval)
+True Positives (Any Rule) =
+SUM ( 'bi mv_step_type_metrics'[tp_any_count] )
+
+False Positives (Any Rule) =
+SUM ( 'bi mv_step_type_metrics'[fp_any_count] )
+
+False Negatives (Any Rule) =
+SUM ( 'bi mv_step_type_metrics'[fn_any_count] )
+
+True Negatives (Any Rule) =
+SUM ( 'bi mv_step_type_metrics'[tn_any_count] )
+
+Fraud Precision =
+DIVIDE (
+    [True Positives (Any Rule)],
+    [True Positives (Any Rule)] + [False Positives (Any Rule)],
+    0
+)
+
+Fraud Recall =
+DIVIDE (
+    [True Positives (Any Rule)],
+    [True Positives (Any Rule)] + [False Negatives (Any Rule)],
+    0
+)
+
+Fraud F1 Score =
+VAR P = [Fraud Precision]
+VAR R = [Fraud Recall]
+RETURN
+    DIVIDE ( 2 * P * R, P + R, 0 )
+
+// Threshold-sliceable evaluation measures (use with mv_fraud_threshold_eval)
+Threshold Precision =
+DIVIDE (
+    SUM ( 'bi mv_fraud_threshold_eval'[tp] ),
+    SUM ( 'bi mv_fraud_threshold_eval'[tp] ) + SUM ( 'bi mv_fraud_threshold_eval'[fp] ),
+    0
+)
+
+Threshold Recall =
+DIVIDE (
+    SUM ( 'bi mv_fraud_threshold_eval'[tp] ),
+    SUM ( 'bi mv_fraud_threshold_eval'[tp] ) + SUM ( 'bi mv_fraud_threshold_eval'[fn] ),
+    0
+)
+
+Threshold F1 Score =
+VAR P = [Threshold Precision]
+VAR R = [Threshold Recall]
+RETURN
+    DIVIDE ( 2 * P * R, P + R, 0 )
+
+// --- Page 4: Account Behaviour & Segmentation ---
+// Always filter to a SINGLE segment_name (segments are multi-label / overlapping!).
+
+Account Count (By Role) =
+SUM ( 'bi account_direction_roles'[accounts] )
+
+CUSTOMER Account Count =
+CALCULATE (
+    SUM ( 'bi account_direction_roles'[accounts] ),
+    'bi account_direction_roles'[account_prefix_type] = "CUSTOMER"
+)
+
+MERCHANT Account Count =
+CALCULATE (
+    SUM ( 'bi account_direction_roles'[accounts] ),
+    'bi account_direction_roles'[account_prefix_type] = "MERCHANT"
+)
+
+Account Counts by Segment =
+IF (
+    HASONEVALUE ( 'bi account_segment_summary'[segment_name] ),
+    SUM ( 'bi account_segment_summary'[accounts] ),
+    BLANK ()
+)
+
+High-Value Account Count =
+CALCULATE (
+    SUM ( 'bi account_segment_summary'[accounts] ),
+    'bi account_segment_summary'[segment_name] = "HIGH_VALUE"
+)
+
+High-Frequency Account Count =
+CALCULATE (
+    SUM ( 'bi account_segment_summary'[accounts] ),
+    'bi account_segment_summary'[segment_name] = "HIGH_FREQUENCY"
+)
+
+Low-Activity Account Count =
+CALCULATE (
+    SUM ( 'bi account_segment_summary'[accounts] ),
+    'bi account_segment_summary'[segment_name] = "LOW_ACTIVITY"
+)
