@@ -153,7 +153,7 @@ banking-transaction-intelligence/
 | 8 | Account analysis (derived metrics and segmentation) | Complete (9.07M accounts profiled, multi-label segments, `rules_v1.1` overlay) |
 | 9 | Risk scoring (transparent normalised scoring and tests) | Complete (group-capped scoring & risk bands included in M6) |
 | 10 | Power BI report (three functional pages with DAX measures) | BI schema (`bi.*`, 11 objects), DAX, theme & 5-page blueprint complete; `.pbix` pending Power BI Desktop install |
-| 11 | Automated reporting (reproducible CSV/Excel summaries) | Not started |
+| 11 | Automated reporting (reproducible CSV/Excel summaries) | Complete (`12` CSVs + `9`-sheet Excel, `29/29` validation checks `PASS`, `41/41` tests `PASS`) |
 | 12 | Integration and testing (end-to-end verification) | Not started |
 | 13 | Documentation and presentation (`docs/`, findings, demo) | Not started |
 | 14 | Optional extensions (ML first if justified, then FastAPI) | Not started |
@@ -211,7 +211,13 @@ After creating `.env` and creating the `banking_intelligence` database:
 ```
 Re-run without `--init-schema` to verify idempotency (`inserted: 0`, `skipped: 6,362,620`). See [docs/milestone_3_pipeline.md](docs/milestone_3_pipeline.md) for actual run timings and reconciliation results.
 
-### 8. Run tests
+### 8. Generate automated reports *(Complete — Milestone 9)*
+```powershell
+.\.venv\Scripts\python.exe -m src.reporting.generate_reports
+```
+Outputs `12` CSV files and `banking_intelligence_report.xlsx` (`9` worksheets) under `reports/automated_reporting/` (ignored by Git). See [docs/automated_reporting.md](docs/automated_reporting.md).
+
+### 9. Run tests
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ```

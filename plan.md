@@ -334,6 +334,7 @@ banking-transaction-intelligence/
 9.  **Risk scoring:** implement and test explainable scoring.
 10. **Power BI:** build and validate the three report pages.
 11. **Automated reporting:** generate reproducible periodic summaries.
+    *(Completed — `src/reporting/generate_reports.py` generates 12 CSVs + 9-sheet Excel workbook with 29/29 reconciliation checks; see `docs/automated_reporting.md`.)*
 12. **Integration and testing:** verify the complete workflow.
 13. **Documentation and presentation:** finish README, architecture,
     methodology, findings, limitations, and demo.
